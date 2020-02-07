@@ -2,6 +2,8 @@
 
 In this tutorial, we will convert an existing PD controller tuning console app, designed with MEL, into a mahi-gui application. In lieu of controlling an actual robot, we will use a simulated version of the OpenWrist. Download the simulator [here](https://github.com/mahilab/OpenWrist/releases/download/0.0/OpenWristSim.zip). To interface the simulation, you will need `OpenWristSim.hpp` and `OpenWristSim.cpp`, found [here](https://github.com/mahilab/OpenWrist/tree/master/src/OpenWristSim), in your build tree.
 
+Here's the original console app we will be converting:
+
 ### tuner_console.cpp
 
 ```cpp
@@ -54,16 +56,24 @@ int main(int argc, char *argv[]) {
 ```shell
 git submodule add https://github.com/mahilab/mahi-gui
 ```
-`CMakeLists.txt`
+### `CMakeLists.txt`
 ```cmake
-add_subdirectory(mahi-gui) 
-add_executable(tuner_gui tuner_gui.cpp OpenWrist.hpp OpenWrist.cpp)
+cmake_minimum_required(VERSION 3.0.0)
+project(mahiguitut VERSION 0.1.0)
+
+find_package(MEL REQUIRED) # MEL
+add_subdirectory(mahi-gui) # mahi-gui
+
+...
+
+# gui tuner
+add_executable(tuner_gui tuner_gui.cpp OpenWristSim.hpp OpenWristSim.cpp ow.rc)
 target_link_libraries(tuner_gui MEL::MEL mahi::gui)
 ```
 
 ## Step 1: Make a GUI Window
 
-`tuner_gui.cpp`
+### `tuner_gui.cpp`
 ```cpp
 #include <mahi/gui.hpp>
 #include <MEL/Core.hpp>
