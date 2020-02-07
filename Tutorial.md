@@ -1,19 +1,35 @@
-# Example: Converting an Existing Console Application
+# Converting an Existing Console Application
 
-First, download and run the [OpenWrist Simulator](https://github.com/mahilab/mahi-gui-tut/releases/download/V1.0/OpenWristSim.zip).
+In this tutorial, we will convert an existing PD controller tuning console app, designed with MEL, into a mahi-gui application. In lieu of controlling an actual robot, we will use a simulated version of the OpenWrist. Download the simulator [here](https://github.com/mahilab/OpenWrist/releases/download/0.0/OpenWristSim.zip). To interface the simulation, you will need `OpenWristSim.hpp` and `OpenWristSim.cpp`, found [here](https://github.com/mahilab/OpenWrist/tree/master/src/OpenWristSim), in your build tree.
+
+### tuner_console.cpp
 
 ```cpp
+#include <MEL/Core.hpp>
+#include <MEL/Math.hpp>
+#include "OpenWristSim.hpp"
+
+using namespace mel;
+
+ctrl_bool g_stop(false);
+
+bool my_handler(CtrlEvent event) {
+    if (event == CtrlEvent::CtrlC)
+        g_stop = true;
+    return 1;
+}
+
 int main(int argc, char *argv[]) {
     register_ctrl_handler(my_handler);
-    int j = 0;                // joint we will tune (0,1,2)
-    double kp = 10;           // proportional gain
-    double kd = 1;            // derivative gain
-    OpenWrist ow;             // OpenWrist interface
-    ow.set_enabled(true);     // enable it
-    Timer timer(hertz(1000)); // loop timer @ 1000 Hz
-    Time t = Time::Zero;      // loop elapsed time
+    int j = 0;                        // joint we will tune (0,1,2)
+    double kp = 10;                   // proportional gain
+    double kd = 1;                    // derivative gain
+    OpenWristSim ow;                     // OpenWrist interface
+    ow.set_enabled(true);             // enable it
+    Timer timer = Timer(hertz(1000)); // loop timer @ 1000 Hz
+    Time t = Time::Zero;              // loop elapsed time
     // trajectory we will tune against
-    Waveform traj(Waveform::Square, seconds(2), 30 * DEG2RAD);
+    Waveform traj = Waveform(Waveform::Square, seconds(2), 30 * DEG2RAD);
     // control loop
     while (!g_stop) {
         double q  = ow.get_position(j);      // current position
@@ -27,10 +43,7 @@ int main(int argc, char *argv[]) {
     return 0;    
 }
 ```
-
-We need to recompile each time we tune a parameter. We could make it work through console input, but this would be a big pain in the ass.
-
-Desirables:
+## GUI Desirables:
 - Toggle robot enable/disable
 - Change joint axis
 - Adjust Kp/Kd realtime
@@ -55,7 +68,7 @@ target_link_libraries(tuner_gui MEL::MEL mahi::gui)
 #include <mahi/gui.hpp>
 #include <MEL/Core.hpp>
 #include <MEL/Math.hpp>
-#include "OpenWrist.hpp"
+#include "OpenWristSim.hpp"
 #include <thread>
 #include <mutex>
 
@@ -90,7 +103,7 @@ int main(int argc, char const *argv[])
 
 ```cpp
 // Member Variables
-OpenWrist ow;
+OpenWristSim ow;
 Timer timer = Timer(hertz(1000)); 
 Time t = Time::Zero;      
 bool enabled = false;
@@ -286,11 +299,11 @@ Do this ...
 
 For the icon:
 
-- Make `ow.ico` from `ow.png` with an [online converter](https://www.icoconverter.com/)
-- Add a file called `ow.rc` with the following contents:
-
+- Make `my_icon.ico` from `my_icon.png` (supply your own) with an [online converter](https://www.icoconverter.com/)
+- Add `my_icon.ico` to your source files
+- Add a file called `my_icon.rc` with the following contents:
     ```
-    GLFW_ICON               ICON            "ow.ico"
+    GLFW_ICON               ICON            "my_icon.ico"
     ```
 - Add `ow.rc` as a source file in your `CMakeLists.txt`:
     ```cmake
@@ -298,7 +311,7 @@ For the icon:
     ```
 
 # Bringing It All Together
-`CmakeLists.txt`
+### `CmakeLists.txt`
 ```cmake
 cmake_minimum_required(VERSION 3.0.0)
 project(mahiguitut VERSION 0.1.0)
@@ -311,16 +324,16 @@ add_executable(tuner_console tuner_console.cpp OpenWrist.hpp OpenWrist.cpp)
 target_link_libraries(tuner_console MEL::MEL)
 
 # gui tuner
-add_executable(tuner_gui tuner_gui.cpp OpenWrist.hpp OpenWrist.cpp ow.rc)
+add_executable(tuner_gui tuner_gui.cpp OpenWristSim.hpp OpenWristSim.cpp ow.rc)
 target_link_libraries(tuner_gui MEL::MEL mahi::gui)
 ```
-`tuner_gui.cpp`
+### `tuner_gui.cpp`
 ```cpp
 #define MAHI_GUI_NO_CONSOLE
 #include <mahi/gui.hpp>
 #include <MEL/Core.hpp>
 #include <MEL/Math.hpp>
-#include "OpenWrist.hpp"
+#include "OpenWristSim.hpp"
 #include <thread>
 #include <mutex>
 
@@ -397,7 +410,7 @@ public:
     }
 
     // Member Variables
-    OpenWrist ow;    
+    OpenWristSim ow;    
     bool enabled = false;
     int j = 0;
     double kp = 10;
