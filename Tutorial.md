@@ -305,7 +305,7 @@ For the icon:
     ```
     GLFW_ICON               ICON            "my_icon.ico"
     ```
-- Add `ow.rc` as a source file in your `CMakeLists.txt`:
+- Add `my_icon.rc` as a source file in your `CMakeLists.txt`:
     ```cmake
     add_executable(control_gui control_gui.cpp OpenWrist.hpp OpenWrist.cpp ow.rc)
     ```
