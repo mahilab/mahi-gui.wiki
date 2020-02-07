@@ -1,6 +1,6 @@
 # Converting an Existing Console Application
 
-In this tutorial, we will convert an existing PD controller tuning console app, designed with MEL, into a mahi-gui application. In lieu of controlling an actual robot, we will use a simulated version of the OpenWrist. Download the simulator [here](https://github.com/mahilab/OpenWrist/releases/download/0.0/OpenWristSim.zip). To interface the simulation, you will need `OpenWristSim.hpp` and `OpenWristSim.cpp`, found [here](https://github.com/mahilab/OpenWrist/tree/master/src/OpenWristSim), in your build tree.
+In this tutorial, we will convert an existing PD controller tuning console app, designed with MEL, into a mahi-gui application. In lieu of controlling an actual robot, we will use a simulated version of the OpenWrist. Download the simulator [here](https://github.com/mahilab/OpenWrist/releases/download/0.0/OpenWristSim.zip). To interface the simulation, you will need `OpenWristSim.hpp` and `OpenWristSim.cpp`, found [here](https://github.com/mahilab/OpenWrist/tree/master/src/OpenWristSim), in your build tree. Of course, you will also need MEL installed. 
 
 Here's the original console app we will be converting:
 
